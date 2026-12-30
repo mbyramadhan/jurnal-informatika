@@ -186,6 +186,9 @@
         <button id="openAddStudentBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
           <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah Murid
         </button>
+        <button id="openBulkStudentBtn" type="button" class="px-3 py-2 rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-semibold flex items-center gap-1.5 transition" title="Tambah banyak murid lewat Copy-Paste Excel/Sheets atau Upload CSV">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i> Impor Massal
+        </button>
         <button id="quickPdfAbsensiBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition">
           <i data-lucide="file-text" class="w-3.5 h-3.5"></i> PDF Absensi
         </button>
@@ -674,6 +677,74 @@
           <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Simpan Murid</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Bulk Import Students Modal -->
+  <div id="bulkStudentModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Impor Murid Massal ke <span id="bulkModalRombelName"></span></h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Copy-paste langsung dari Excel / Google Sheets atau unggah file CSV. NIS/NISN boleh kosong.</p>
+        </div>
+        <button type="button" id="closeBulkStudentModal" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-teal-700"></i> Upload File CSV
+              <input id="bulkCsvFileInput" type="file" accept=".csv,.txt" class="hidden" />
+            </label>
+            <button type="button" id="downloadStudentTemplateBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-blue-600"></i> Template CSV
+            </button>
+          </div>
+          <button type="button" id="clearBulkInputBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+            Bersihkan
+          </button>
+        </div>
+
+        <div class="text-[11px] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-600">
+          Urutan kolom fleksibel (pisahkan dengan <b>Tab</b> dari Excel, <b>koma</b>, atau <b>titik koma</b>):
+          <span class="font-mono font-semibold text-slate-800">Nama Lengkap, L/P, NIS/NISN<span id="bulkHintKelasAsal" class="hidden">, Kelas Asal</span></span>
+          <br/><span class="text-slate-500">Cukup isi <b>Nama Lengkap</b> saja per baris juga bisa (L/P otomatis L, NIS otomatis -).</span>
+        </div>
+
+        <textarea id="bulkStudentInput" rows="6" placeholder="Contoh (boleh paste langsung dari Excel/Sheets):&#10;Ahmad Fauzi	L	&#10;Siti Aisyah	P	0098765432&#10;Muhammad Rizky" class="w-full text-xs font-mono border border-slate-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Pratinjau Data</span>
+            <span id="bulkPreviewBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">0 murid siap diimpor</span>
+          </div>
+          <div class="max-h-44 overflow-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 sticky top-0 border-b border-slate-200">
+                <tr>
+                  <th class="px-3 py-2 w-10">No</th>
+                  <th class="px-3 py-2">Nama Lengkap</th>
+                  <th class="px-3 py-2 w-14 text-center">L/P</th>
+                  <th class="px-3 py-2 w-32">NIS / NISN</th>
+                  <th id="bulkThKelasAsal" class="hidden px-3 py-2 w-24">Kelas Asal</th>
+                </tr>
+              </thead>
+              <tbody id="bulkPreviewBody" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="px-3 py-5 text-center text-slate-400">Tempel daftar siswa atau unggah file CSV untuk melihat pratinjau.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pt-1 flex justify-end gap-2">
+          <button type="button" id="cancelBulkStudentBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">Batal</button>
+          <button type="button" id="confirmBulkImportBtn" disabled class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Tambahkan Semua
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1626,6 +1697,158 @@
       rombel.students.push(student); e.target.reset(); addModal.classList.add('hidden');
       saveLocal(); renderAll(); syncStudentToCloud(getSchool().id, rombel, student);
       showToast(`Murid "${student.name}" ditambahkan.`);
+    });
+
+    // Bulk Import Students Modal
+    const bulkModal = document.getElementById('bulkStudentModal');
+    let parsedBulkStudents = [];
+
+    function normalizeGender(raw) {
+      const g = (raw || '').trim().toLowerCase();
+      if (g === 'p' || g.startsWith('perempuan') || g === 'wanita' || g === 'f') return 'P';
+      return 'L';
+    }
+
+    function parseBulkRows(text, isCrossClass) {
+      const lines = (text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rows = [];
+      for (const line of lines) {
+        let sep = ',';
+        if (line.includes('\t')) sep = '\t';
+        else if (line.includes(';')) sep = ';';
+        const parts = line.split(sep).map(p => p.replace(/^"|"$/g, '').trim());
+        if (!parts.length) continue;
+
+        // Skip header row
+        const firstLow = (parts[0] || '').toLowerCase();
+        const secondLow = (parts[1] || '').toLowerCase();
+        if (['no', 'no.', 'nomor'].includes(firstLow) || firstLow === 'nama' || firstLow === 'nama lengkap' || firstLow === 'name' || (secondLow.includes('nama') && /^\d*$/.test(firstLow))) {
+          continue;
+        }
+
+        // If first column is a row number like "1" and there is a second column with text, drop it
+        let cols = parts;
+        if (parts.length >= 2 && /^\d{1,3}\.?$/.test(parts[0]) && /[a-zA-Z]/.test(parts[1])) {
+          cols = parts.slice(1);
+        }
+
+        const name = (cols[0] || '').trim();
+        if (!name) continue;
+        const gender = cols[1] !== undefined ? normalizeGender(cols[1]) : 'L';
+        const nis = (cols[2] || '').trim() || '-';
+        const kelasAsal = isCrossClass ? ((cols[3] || '').trim()) : '';
+        rows.push({ name, gender, nis, kelasAsal });
+      }
+      return rows;
+    }
+
+    function escapeHtmlBulk(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function updateBulkPreview() {
+      const r = getRombel();
+      const raw = document.getElementById('bulkStudentInput').value;
+      parsedBulkStudents = parseBulkRows(raw, r.isCrossClass);
+      const badge = document.getElementById('bulkPreviewBadge');
+      const tbody = document.getElementById('bulkPreviewBody');
+      const confirmBtn = document.getElementById('confirmBulkImportBtn');
+
+      badge.textContent = `${parsedBulkStudents.length} murid siap diimpor`;
+      confirmBtn.disabled = parsedBulkStudents.length === 0;
+      badge.className = parsedBulkStudents.length
+        ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+
+      if (!parsedBulkStudents.length) {
+        tbody.innerHTML = `<tr><td colspan="${r.isCrossClass ? 5 : 4}" class="px-3 py-5 text-center text-slate-400">Tempel daftar siswa atau unggah file CSV untuk melihat pratinjau.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = parsedBulkStudents.map((st, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-1.5 text-slate-500">${idx + 1}</td>
+          <td class="px-3 py-1.5 font-medium text-slate-800">${escapeHtmlBulk(st.name)}</td>
+          <td class="px-3 py-1.5 text-center font-semibold ${st.gender === 'P' ? 'text-rose-600' : 'text-blue-600'}">${st.gender}</td>
+          <td class="px-3 py-1.5 font-mono text-slate-600">${escapeHtmlBulk(st.nis)}</td>
+          ${r.isCrossClass ? `<td class="px-3 py-1.5 text-slate-600">${escapeHtmlBulk(st.kelasAsal || '-')}</td>` : ''}
+        </tr>
+      `).join('');
+    }
+
+    function openBulkStudentModal() {
+      const r = getRombel();
+      document.getElementById('bulkModalRombelName').textContent = `Kelas ${r.name}`;
+      document.getElementById('bulkHintKelasAsal').classList.toggle('hidden', !r.isCrossClass);
+      document.getElementById('bulkThKelasAsal').classList.toggle('hidden', !r.isCrossClass);
+      document.getElementById('bulkStudentInput').value = '';
+      document.getElementById('bulkCsvFileInput').value = '';
+      updateBulkPreview();
+      bulkModal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('openBulkStudentBtn').addEventListener('click', openBulkStudentModal);
+    ['closeBulkStudentModal', 'cancelBulkStudentBtn'].forEach(id => document.getElementById(id).addEventListener('click', () => bulkModal.classList.add('hidden')));
+    document.getElementById('bulkStudentInput').addEventListener('input', updateBulkPreview);
+    document.getElementById('clearBulkInputBtn').addEventListener('click', () => {
+      document.getElementById('bulkStudentInput').value = '';
+      document.getElementById('bulkCsvFileInput').value = '';
+      updateBulkPreview();
+    });
+
+    document.getElementById('bulkCsvFileInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('bulkStudentInput').value = String(ev.target.result || '');
+        updateBulkPreview();
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    document.getElementById('downloadStudentTemplateBtn').addEventListener('click', () => {
+      const r = getRombel();
+      const header = r.isCrossClass ? 'Nama Lengkap,L/P,NIS/NISN,Kelas Asal' : 'Nama Lengkap,L/P,NIS/NISN';
+      const sample = r.isCrossClass
+        ? 'Ahmad Fauzi,L,,XI-A\nSiti Aisyah,P,0098765432,XI-B\nMuhammad Rizky,L,,XI-C'
+        : 'Ahmad Fauzi,L,\nSiti Aisyah,P,0098765432\nMuhammad Rizky,L,';
+      const blob = new Blob(['\uFEFF' + header + '\n' + sample + '\n'], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `template_siswa_${r.name.replace(/\s+/g, '_')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Template CSV diunduh.');
+    });
+
+    document.getElementById('confirmBulkImportBtn').addEventListener('click', () => {
+      if (!parsedBulkStudents.length) return;
+      const rombel = getRombel(), sk = ensureRombelSemester(rombel), schoolId = getSchool().id;
+      const baseTs = Date.now();
+      const added = [];
+      parsedBulkStudents.forEach((row, idx) => {
+        const att = {};
+        rombel.meetingsBySemester[sk].forEach(d => att[d] = 'H');
+        const student = {
+          id: `st-${baseTs}-${idx}`,
+          nis: row.nis || '-',
+          name: row.name,
+          gender: row.gender,
+          kelasAsal: rombel.isCrossClass ? (row.kelasAsal || '') : '',
+          attendanceBySemester: { [sk]: att },
+          scoresBySemester: { [sk]: emptyScores() }
+        };
+        rombel.students.push(student);
+        added.push(student);
+      });
+      bulkModal.classList.add('hidden');
+      saveLocal();
+      renderAll();
+      added.forEach(st => syncStudentToCloud(schoolId, rombel, st));
+      showToast(`${added.length} murid berhasil ditambahkan ke Kelas ${rombel.name}.`);
     });
 
     // Profile & Weights
